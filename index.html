@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SoapLog — soap & candle making batch log (free, offline, private)</title>
+<meta name="description" content="A simple soap & candle making batch log for makers: record recipe, oils/wax, lye (NaOH/KOH), water & superfat, fragrance, colorant, yield and cure dates. Auto cure-ready countdown, full batch history, recipe library. Works offline on your phone, private, free. Stop keeping batch records on paper." />
+<link rel="canonical" href="https://alexeysamosadov.github.io/soaplog/" />
+<meta property="og:title" content="SoapLog — soap & candle making batch log" />
+<meta property="og:description" content="Log every batch (oils/wax, lye, water, superfat, fragrance, yield, cure dates), get a cure-ready countdown, keep full batch records. Offline, private, free." />
+<meta property="og:type" content="website" />
+<style>
+  :root{
+    --bg:#181621; --surface:#211e2e; --surface2:#2a263a; --line:#383350;
+    --txt:#efeaf7; --mut:#a99fc4; --lav:#b9a7ff; --lav2:#d6c9ff;
+    --mint:#8fe3c2; --peach:#ffb59c; --good:#8fe3a4; --bad:#ff9d8a; --gold:#ffd98a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  header{display:flex;align-items:center;gap:10px;padding:14px 18px;max-width:600px;margin:0 auto;position:sticky;top:0;background:var(--bg);z-index:10}
+  .logo{font-weight:800;letter-spacing:-.4px}.logo b{color:var(--lav)}
+  .grow{flex:1}
+  .pill{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;background:var(--surface);white-space:nowrap}
+  .pill:hover{border-color:var(--lav)}
+  .pill.pro{color:#181621;background:var(--lav);border-color:var(--lav);font-weight:700}
+  main{max-width:600px;margin:0 auto;padding:6px 18px 110px}
+  h1.hero{font-size:21px;margin:6px 0 2px}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+  .sech{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:22px 0 9px}
+  button{font:inherit;color:var(--txt);background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+  button:hover{border-color:var(--lav)}
+  button.primary{background:var(--lav);color:#181621;border-color:var(--lav);font-weight:800}
+  .fab{position:fixed;right:18px;bottom:18px;z-index:20}
+  .fab button{box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:16px;padding:15px 20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:11px;cursor:pointer;display:flex;align-items:center;gap:12px}
+  .card:hover{border-color:var(--lav)}
+  .card .ic{width:42px;height:42px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:20px;flex:none}
+  .card .body{flex:1;min-width:0}
+  .card .name{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .meta{color:var(--mut);font-size:13px;margin-top:2px}
+  .due{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;flex:none;text-align:center}
+  .due.ok{color:var(--lav2);background:rgba(185,167,255,.14)}
+  .due.soon{color:var(--gold);background:rgba(255,217,138,.14)}
+  .due.ready{color:#181621;background:var(--mint)}
+  .empty{color:var(--mut);text-align:center;padding:34px 10px}
+  .empty b{color:var(--txt)}
+  .stars{color:var(--gold);font-size:13px;letter-spacing:1px}
+  /* detail */
+  .det{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .det h2{font-size:19px;margin:0 0 2px}
+  .det .dt{color:var(--mut);font-size:13px;margin-bottom:10px}
+  .kv{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+  .kv:first-of-type{border-top:0}
+  .kv .k{color:var(--mut);flex:none;width:120px}
+  .kv .v{flex:1;white-space:pre-wrap;word-break:break-word}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .tag{font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--mut)}
+  .tag.g{color:var(--good)} .tag.l{color:var(--lav2)} .tag.m{color:var(--mint)}
+  .back{color:var(--mut);background:transparent;border:0;padding:6px 0;cursor:pointer;font-size:15px}
+  .linkbtn{color:var(--mut);background:transparent;border:0;cursor:pointer;font-size:13px;padding:4px 6px}
+  .linkbtn:hover{color:var(--lav)}
+  .linkbtn.del:hover{color:var(--bad)}
+  /* form/modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  @media(min-width:600px){.modal-bg{align-items:center}}
+  .modal{background:var(--surface);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px;max-width:600px;width:100%;max-height:92vh;overflow:auto}
+  @media(min-width:600px){.modal{border-radius:20px}}
+  .modal h3{margin:0 0 10px}
+  label{font-size:13px;color:var(--mut);display:block;margin:13px 0 5px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit}
+  input:focus,select,textarea:focus{outline:none;border-color:var(--lav)}
+  textarea{min-height:60px;resize:vertical}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg .opt{flex:1;min-width:84px;text-align:center;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-size:14px}
+  .seg .opt.sel{background:var(--lav);color:#181621;border-color:var(--lav);font-weight:700}
+  .row2{display:flex;gap:10px}.row2>*{flex:1;min-width:0}
+  .row3{display:flex;gap:10px}.row3>*{flex:1;min-width:0}
+  .hint{font-size:12px;color:var(--mut);margin-top:5px}
+  .modrow{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .feats{font-size:14px;color:var(--mut);padding-left:18px;margin:8px 0}.feats li{margin:5px 0}
+  .err{color:var(--bad);font-size:13px;min-height:16px}.okm{color:var(--good);font-size:13px;min-height:16px}
+  .modal input.mono{font:12px/1.4 ui-monospace,Menlo,monospace}
+  .calcbox{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+  .calcbox b{color:var(--lav2)}
+  footer{max-width:600px;margin:0 auto;color:var(--mut);font-size:12.5px;text-align:center;padding:18px;border-top:1px solid var(--line)}
+  footer a{color:var(--mut)}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 16px;z-index:60;opacity:0;transition:.25s;font-size:14px}
+  .toast.show{opacity:1}
+  .pro-tag{font-size:11px;color:var(--lav);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">🧼 <b>Soap</b>Log</span>
+  <div class="grow"></div>
+  <button class="pill" onclick="openRecipes()">🗂 Recipes ✦</button>
+  <button class="pill" onclick="exportCSV()">⤓ Records ✦</button>
+  <span class="pill" id="proPill" onclick="openLicense()">Pro</span>
+</header>
+
+<main id="app"></main>
+
+<div class="fab"><button class="primary" id="fab" onclick="fabAction()">＋</button></div>
+<footer>
+  SoapLog — soap &amp; candle batch records that live on your phone, not on paper. 100% private &amp; offline, no account.<br>
+  Free for unlimited batches, cure tracking &amp; history. ✦ Pro: CSV records export, recipe library, cost-per-bar calculator.
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const PUBLIC_JWK = {"kty":"EC","x":"AClAytUTnS_L_PFzOZwhSU0fZf06h70uBflQOa5CqDo","y":"SmXCcCo_h89vVwAbS9K8XQt-4-rOfr48EoLpP6z-51w","crv":"P-256"};
+const PAY = { wallet:"0xe339997037C7e1C81829fA3e110d3e82B4bDd48E", chain:"Base", token:"USDC", price:"9",
+  contact:"https://github.com/AlexeySamosadov/soaplog/issues/new" };
+
+const $ = s => document.querySelector(s);
+let S = load() || { batches:[], recipes:[] };
+if(!S.batches) S.batches=[]; if(!S.recipes) S.recipes=[];
+let pro = false;
+let view = { name:"home", batchId:null };
+
+function load(){ try{ return JSON.parse(localStorage.getItem("soaplog")); }catch(e){ return null; } }
+function save(){ localStorage.setItem("soaplog", JSON.stringify(S)); }
+const today = () => new Date().toISOString().slice(0,10);
+const fmt = d => { if(!d) return ""; try{ return new Date(d+"T00:00:00Z").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}); }catch(e){ return d; } };
+const fmtShort = d => { if(!d) return ""; try{ return new Date(d+"T00:00:00Z").toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"}); }catch(e){ return d; } };
+function batch(id){ return S.batches.find(b=>b.id===id); }
+
+const PRO_TAG = '<span class="pro-tag">Pro</span>';
+const TYPES = ["Cold-process soap","Hot-process","Melt&pour","Candle"];
+const TYPE_ICON = { "Cold-process soap":"🧼","Hot-process":"🍲","Melt&pour":"🫧","Candle":"🕯️" };
+const needsLye = t => t==="Cold-process soap" || t==="Hot-process";
+const needsCure = t => t==="Cold-process soap" || t==="Hot-process";
+
+/* days between two ISO dates (b - a), in whole days — parse as UTC midnight to avoid TZ/DST drift */
+function dayDiff(a,b){ return Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/86400000); }
+function readyDate(b){
+  if(!b.cureStart || !b.cureWeeks) return null;
+  const d=new Date(b.cureStart+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+Math.round(b.cureWeeks*7));
+  return d.toISOString().slice(0,10);
+}
+function daysUntilReady(b){ const r=readyDate(b); if(!r) return null; return dayDiff(today(), r); }
+
+/* ---------- render ---------- */
+function render(){
+  $("#proPill").textContent = pro?"✓ Pro":"Pro"; $("#proPill").classList.toggle("pro",pro);
+  $("#fab").textContent = view.name==="batch" ? "‹ Back" : "＋ Batch";
+  if(view.name==="batch") return renderBatch();
+  renderHome();
+}
+
+function curingList(){
+  return S.batches
+    .filter(b=>needsCure(b.type) && readyDate(b))
+    .map(b=>({b, d:daysUntilReady(b)}))
+    .sort((x,y)=>x.d-y.d);
+}
+
+function renderHome(){
+  let h = `<h1 class="hero">Your batches</h1><p class="sub">Tap a batch for the full recipe & lye record. Curing batches show a ready-on countdown.</p>`;
+
+  const curing = curingList().filter(x=>x.d>=0);
+  const ready = curingList().filter(x=>x.d<0);
+  if(ready.length || curing.length){
+    h += `<div class="sech">Curing now</div>`;
+    ready.concat(curing).slice(0,12).forEach(({b,d})=>{
+      let badge;
+      if(d>0) badge=`<span class="due ${d<=7?"soon":"ok"}">${d} day${d===1?"":"s"} left</span>`;
+      else if(d===0) badge=`<span class="due ready">ready today!</span>`;
+      else badge=`<span class="due ready">ready ✓</span>`;
+      h += `<div class="card" onclick="openBatch('${b.id}')"><div class="ic">${TYPE_ICON[b.type]||"🧼"}</div>
+        <div class="body"><div class="name">${esc(b.name||"Untitled batch")}</div>
+        <div class="meta">${esc(b.type)} · ready ${fmtShort(readyDate(b))}</div></div>${badge}</div>`;
+    });
+  }
+
+  h += `<div class="sech">${ready.length||curing.length?"Recent batches":"All batches"}</div>`;
+  if(!S.batches.length){
+    h += `<div class="empty">No batches yet — tap <b>＋ Batch</b> to log your first soap or candle. 🧼</div>`;
+  } else {
+    const sorted = S.batches.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
+    sorted.slice(0,40).forEach(b=>{
+      const yld = b.yield?(b.yield+" "+(b.type==="Candle"?"units":"bars")):"";
+      const meta = [esc(b.type), fmtShort(b.date), yld].filter(Boolean).join(" · ");
+      const stars = b.rating?`<span class="stars">${"★".repeat(b.rating)}${"☆".repeat(5-b.rating)}</span>`:"";
+      h += `<div class="card" onclick="openBatch('${b.id}')"><div class="ic">${TYPE_ICON[b.type]||"🧼"}</div>
+        <div class="body"><div class="name">${esc(b.name||"Untitled batch")}</div>
+        <div class="meta">${meta}</div></div>${stars}</div>`;
+    });
+  }
+  $("#app").innerHTML = h;
+}
+
+function renderBatch(){
+  const b = batch(view.batchId); if(!b){ view={name:"home",batchId:null}; return render(); }
+  const kv = (k,v)=> v?`<div class="kv"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`:"";
+  const r = readyDate(b); const d = daysUntilReady(b);
+  let cureLine = "";
+  if(needsCure(b.type) && r){
+    let state = d>0?`${d} day${d===1?"":"s"} left`:(d===0?"ready today!":"ready ✓");
+    cureLine = `<div class="kv"><div class="k">Cure</div><div class="v">${b.cureWeeks} weeks · started ${fmt(b.cureStart)} → ready <b>${fmt(r)}</b> (${state})</div></div>`;
+  }
+  const stars = b.rating?`<span class="stars" style="font-size:16px">${"★".repeat(b.rating)}${"☆".repeat(5-b.rating)}</span>`:"";
+
+  let lyeBlock = "";
+  if(needsLye(b.type)){
+    lyeBlock =
+      kv((b.lyeType||"Lye")+" amount", b.lye) +
+      kv("Water / liquid", b.water) +
+      (b.superfat?`<div class="kv"><div class="k">Superfat</div><div class="v">${esc(b.superfat)}%</div></div>`:"");
+  }
+
+  let h = `<button class="back" onclick="goHome()">‹ All batches</button>
+    <div class="det">
+      <h2>${esc(b.name||"Untitled batch")} ${stars}</h2>
+      <div class="dt">${TYPE_ICON[b.type]||"🧼"} ${esc(b.type)} · made ${fmt(b.date)}</div>
+      ${kv("Oils / fats / wax", b.oils)}
+      ${lyeBlock}
+      ${kv("Fragrance / EO", b.fragrance)}
+      ${kv("Colorant", b.colorant)}
+      ${kv("Yield", b.yield?(b.yield+" "+(b.type==="Candle"?"units":"bars")):"")}
+      ${cureLine}
+      ${kv("Notes", b.notes)}
+      ${pro&&b.cost?costLine(b):""}
+    </div>
+    <div class="modrow" style="justify-content:flex-start">
+      <button onclick="editBatch('${b.id}')">✎ Edit</button>
+      <button onclick="saveAsRecipe('${b.id}')">🗂 Save as recipe ${pro?"":PRO_TAG}</button>
+      <button onclick="cloneBatch('${b.id}')">⧉ Reuse ${pro?"":PRO_TAG}</button>
+      <button class="linkbtn del" onclick="deleteBatch('${b.id}')">Delete</button>
+    </div>`;
+  $("#app").innerHTML = h;
+}
+function costLine(b){
+  const yld = parseFloat(b.yield)||0, cost=parseFloat(b.cost)||0;
+  if(!cost||!yld) return "";
+  return `<div class="kv"><div class="k">Cost</div><div class="v">batch ${cost} · <b>${(cost/yld).toFixed(2)} per ${b.type==="Candle"?"unit":"bar"}</b></div></div>`;
+}
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function goHome(){ view={name:"home",batchId:null}; render(); }
+function openBatch(id){ view={name:"batch",batchId:id}; render(); }
+function fabAction(){ view.name==="batch" ? goHome() : openBatchForm(); }
+
+/* ---------- batch form ---------- */
+let form = {};
+function openBatchForm(existing, fromRecipe){
+  const b = existing || fromRecipe || {};
+  form = {
+    type: b.type || "Cold-process soap",
+    lyeType: b.lyeType || "NaOH"
+  };
+  const editing = !!existing;
+  const seg = (key,opts)=>`<div class="seg" data-key="${key}">`+opts.map(o=>`<div class="opt${form[key]===o?" sel":""}" onclick="pickType('${key}','${o.replace(/'/g,"\\'")}',this)">${o}</div>`).join("")+`</div>`;
+  const bg=document.createElement("div"); bg.className="modal-bg"; bg.id="batchBg";
+  bg.innerHTML = `<div class="modal"><h3>${editing?"Edit batch":(fromRecipe?"New batch from recipe":"New batch")}</h3>
+    <label>Type</label>${seg("type",TYPES)}
+    <div class="row2">
+      <div><label>Recipe name</label><input id="f_name" placeholder="e.g. Lavender Oat" value="${esc(b.name||"")}"></div>
+      <div><label>Made on</label><input type="date" id="f_date" value="${b.date||today()}"></div>
+    </div>
+    <label id="l_oils">Oils / fats / wax (with amounts)</label>
+    <textarea id="f_oils" placeholder="Olive 500g&#10;Coconut 300g&#10;Shea 100g">${esc(b.oils||"")}</textarea>
+
+    <div id="lyeWrap">
+      <label>Lye type</label>${seg("lyeType",["NaOH","KOH"])}
+      <div class="row3">
+        <div><label>Lye amount</label><input id="f_lye" placeholder="130g" value="${esc(b.lye||"")}"></div>
+        <div><label>Water / liquid</label><input id="f_water" placeholder="300g" value="${esc(b.water||"")}"></div>
+        <div><label>Superfat %</label><input id="f_superfat" inputmode="decimal" placeholder="5" value="${esc(b.superfat||"")}"></div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div><label>Fragrance / EO (+ amount)</label><input id="f_frag" placeholder="Lavender EO 25g" value="${esc(b.fragrance||"")}"></div>
+      <div><label>Colorant</label><input id="f_color" placeholder="French green clay" value="${esc(b.colorant||"")}"></div>
+    </div>
+    <div class="row2">
+      <div><label id="l_yield">Yield (bars / units)</label><input id="f_yield" inputmode="numeric" placeholder="8" value="${esc(b.yield||"")}"></div>
+      <div><label>Rating</label>
+        <div class="seg" data-key="rating" id="ratingSeg">${[1,2,3,4,5].map(n=>`<div class="opt${b.rating===n?" sel":""}" onclick="pickRating(${n},this)" style="min-width:0">${n}★</div>`).join("")}</div>
+      </div>
+    </div>
+
+    <div id="cureWrap">
+      <div class="row2">
+        <div><label>Cure start</label><input type="date" id="f_curestart" value="${b.cureStart||b.date||today()}"></div>
+        <div><label>Cure weeks</label><input id="f_cureweeks" inputmode="numeric" value="${b.cureWeeks!=null?b.cureWeeks:4}"></div>
+      </div>
+      <div class="hint" id="readyHint"></div>
+    </div>
+
+    <div id="costWrap" style="${pro?"":"display:none"}">
+      <label>Batch cost (for cost-per-bar) <span class="pro-tag">Pro</span></label>
+      <input id="f_cost" inputmode="decimal" placeholder="total ingredient cost" value="${esc(b.cost||"")}">
+    </div>
+
+    <label>Notes</label><textarea id="f_notes" placeholder="Traced fast, gel phase, unmolded next day…">${esc(b.notes||"")}</textarea>
+
+    <div class="modrow">
+      <button class="primary" onclick="saveBatch(${editing?"'"+existing.id+"'":"null"})">${editing?"Save changes":"Save batch"}</button>
+      <button onclick="closeM('batchBg')">Cancel</button>
+    </div>
+  </div>`;
+  bg.onclick=e=>{ if(e.target===bg) closeM('batchBg'); };
+  document.body.appendChild(bg);
+  form.rating = b.rating||0;
+  applyTypeUI();
+  ["f_curestart","f_cureweeks"].forEach(id=>{ const el=$("#"+id); if(el) el.oninput=updateReadyHint; });
+  updateReadyHint();
+}
+function pickType(key,val,el){ form[key]=val; el.parentElement.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel")); el.classList.add("sel"); if(key==="type") applyTypeUI(); }
+function pickRating(n,el){ form.rating=n; el.parentElement.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel")); el.classList.add("sel"); }
+function applyTypeUI(){
+  const lye = needsLye(form.type), cure = needsCure(form.type);
+  const lw=$("#lyeWrap"), cw=$("#cureWrap"), lo=$("#l_oils"), ly=$("#l_yield");
+  if(lw) lw.style.display = lye?"":"none";
+  if(cw) cw.style.display = cure?"":"none";
+  if(lo) lo.textContent = form.type==="Candle" ? "Wax (with amount)" : "Oils / fats" + (form.type==="Melt&pour"?" / base":"");
+  if(ly) ly.textContent = form.type==="Candle" ? "Yield (units)" : "Yield (bars)";
+  updateReadyHint();
+}
+function updateReadyHint(){
+  const hint=$("#readyHint"); if(!hint) return;
+  const cs=$("#f_curestart")?.value, cwk=parseFloat($("#f_cureweeks")?.value);
+  const r = cs && cwk>0 ? readyDate({cureStart:cs,cureWeeks:cwk}) : null;
+  if(r) hint.innerHTML = `Ready on <b style="color:var(--lav2)">${fmt(r)}</b>`;
+  else hint.textContent="";
+}
+function saveBatch(id){
+  const v=i=>{ const el=$("#"+i); return el?el.value.trim():""; };
+  const cure = needsCure(form.type);
+  const rec = {
+    id: id || ("b"+Date.now()),
+    type: form.type,
+    name: v("f_name"),
+    date: $("#f_date").value || today(),
+    oils: v("f_oils"),
+    lyeType: form.lyeType,
+    lye: needsLye(form.type)?v("f_lye"):"",
+    water: needsLye(form.type)?v("f_water"):"",
+    superfat: needsLye(form.type)?v("f_superfat"):"",
+    fragrance: v("f_frag"),
+    colorant: v("f_color"),
+    yield: v("f_yield"),
+    rating: form.rating||0,
+    cureStart: cure?($("#f_curestart").value||""):"",
+    cureWeeks: cure?(parseFloat($("#f_cureweeks").value)||0):0,
+    cost: pro?v("f_cost"):(id?batch(id)?.cost||"":""),
+    notes: v("f_notes")
+  };
+  if(id){ const i=S.batches.findIndex(x=>x.id===id); if(i>=0) S.batches[i]=rec; }
+  else S.batches.unshift(rec);
+  save(); closeM('batchBg');
+  if(id) openBatch(id); else goHome();
+  toast(id?"Batch updated ✓":"Batch saved 🧼");
+}
+function editBatch(id){ openBatchForm(batch(id)); }
+function deleteBatch(id){
+  if(!confirm("Delete this batch? This can't be undone.")) return;
+  S.batches = S.batches.filter(b=>b.id!==id); save(); goHome(); toast("Batch deleted");
+}
+function cloneBatch(id){
+  if(!pro) return openLicense();
+  const b=batch(id); if(!b) return;
+  const c=Object.assign({},b); delete c.id;
+  c.name=(b.name||"Batch")+" (copy)"; c.date=today(); c.cureStart=today(); c.rating=0; c.notes="";
+  openBatchForm(null, c);
+}
+
+/* ---------- recipe library (Pro) ---------- */
+function saveAsRecipe(id){
+  if(!pro) return openLicense();
+  const b=batch(id); if(!b) return;
+  const r={ id:"r"+Date.now(), name:b.name||"Recipe", type:b.type,
+    oils:b.oils, lyeType:b.lyeType, lye:b.lye, water:b.water, superfat:b.superfat,
+    fragrance:b.fragrance, colorant:b.colorant, yield:b.yield, cureWeeks:b.cureWeeks };
+  S.recipes.unshift(r); save(); toast("Saved to recipe library 🗂");
+}
+function openRecipes(){
+  if(!pro) return openLicense();
+  const bg=document.createElement("div"); bg.className="modal-bg"; bg.id="recBg";
+  let list = S.recipes.length ? S.recipes.map(r=>`
+    <div class="card" style="cursor:default">
+      <div class="ic">${TYPE_ICON[r.type]||"🧼"}</div>
+      <div class="body"><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.type)}${r.oils?(" · "+esc(r.oils.split(/\n/)[0])):""}</div></div>
+      <button onclick="useRecipe('${r.id}')">Use →</button>
+      <button class="linkbtn del" onclick="delRecipe('${r.id}')">✕</button>
+    </div>`).join("")
+    : `<div class="empty">No saved recipes yet. Open any batch and tap <b>Save as recipe</b> to reuse it later.</div>`;
+  bg.innerHTML = `<div class="modal"><h3>Recipe library 🗂</h3>
+    <p class="sub">Saved recipes you can clone into a fresh batch with one tap.</p>
+    ${list}
+    <div class="modrow"><button onclick="closeM('recBg')">Close</button></div></div>`;
+  bg.onclick=e=>{ if(e.target===bg) closeM('recBg'); };
+  document.body.appendChild(bg);
+}
+function useRecipe(id){
+  const r=S.recipes.find(x=>x.id===id); if(!r) return;
+  closeM('recBg');
+  const seed=Object.assign({},r); delete seed.id; seed.date=today(); seed.cureStart=today();
+  openBatchForm(null, seed);
+}
+function delRecipe(id){ S.recipes=S.recipes.filter(r=>r.id!==id); save(); closeM('recBg'); openRecipes(); }
+
+/* ---------- export records (Pro) ---------- */
+function exportCSV(){
+  if(!pro) return openLicense();
+  if(!S.batches.length){ toast("No batches to export yet"); return; }
+  const head=["recipe_name","type","made_date","oils_fats_wax","lye_type","lye_amount","water_liquid","superfat_pct","fragrance_eo","colorant","yield","cure_start","cure_weeks","ready_on","rating","batch_cost","notes"];
+  const rows=[head];
+  S.batches.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(b=>{
+    rows.push([b.name,b.type,b.date,b.oils,b.lyeType,b.lye,b.water,b.superfat,b.fragrance,b.colorant,b.yield,b.cureStart,b.cureWeeks,readyDate(b)||"",b.rating,b.cost,(b.notes||"").replace(/\n/g," ")]);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c==null?"":c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}); const u=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=u; a.download="soaplog-batch-records.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),3000);
+  toast("Batch records exported ✓");
+}
+
+/* ---------- licensing (offline ECDSA P-256) ---------- */
+function fromB(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function verifyLicense(str){try{const[p,sg]=str.trim().split(".");if(!p||!sg)return null;const k=await crypto.subtle.importKey("jwk",PUBLIC_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,fromB(sg),fromB(p)))return null;const pl=JSON.parse(new TextDecoder().decode(fromB(p)));if(pl.exp&&Math.floor(Date.now()/1000)>pl.exp)return{expired:true};return pl;}catch(e){return null;}}
+async function applyLicense(str,silent){const pl=await verifyLicense(str);if(pl&&!pl.expired&&pl.plan==="pro"){pro=true;localStorage.setItem("soaplog_license",str);if(typeof render==="function")render();if(!silent){const o=document.querySelector("#licOk");if(o)o.textContent="Unlocked — thank you";setTimeout(()=>{const b=document.querySelector("#licBg");if(b)b.remove();},800);}return true;}if(!silent){const e=document.querySelector("#licErr");if(e)e.textContent=pl&&pl.expired?"License expired.":"Invalid key.";}return false;}
+
+function openLicense(){ if(pro){ toast("Pro is active ✓"); return; }
+  const bg=document.createElement("div"); bg.className="modal-bg"; bg.id="licBg";
+  bg.innerHTML=`<div class="modal"><h3>SoapLog Pro — ${PAY.price} ${PAY.token}</h3>
+    <p class="sub" style="margin:0 0 8px">One-time, lifetime. The whole logbook stays free — Pro adds the record-keeping extras.</p>
+    <ul class="feats">
+      <li>⤓ Export all batch &amp; lye records to CSV (cosmetic safety / compliance records)</li>
+      <li>🗂 Recipe library + one-tap clone into a new batch</li>
+      <li>🧮 Cost-per-bar / cost-per-unit calculator</li>
+      <li>⏰ Cure-ready reminder list</li>
+    </ul>
+    <p style="margin:8px 0 2px"><b>1.</b> Send <b>${PAY.price} ${PAY.token}</b> on <b>${PAY.chain}</b> to:</p>
+    <input class="mono" id="walletField" readonly value="${PAY.wallet}" onclick="this.select()" />
+    <button onclick="copyWallet()">⧉ Copy address</button>
+    <p style="margin:10px 0 2px"><b>2.</b> Paste your payment tx hash + email, get your key:</p>
+    <input class="mono" id="txh" placeholder="0x… tx hash"/>
+    <input class="mono" id="email" placeholder="email" style="margin-top:8px"/>
+    <div class="err" id="licErr"></div><div class="okm" id="licOk"></div>
+    <div class="modrow"><button class="primary" onclick="reqKey()">Get my key</button><button onclick="closeM('licBg')">Close</button></div>
+    <details style="margin-top:10px"><summary style="color:var(--mut);cursor:pointer">Have a key?</summary>
+      <input class="mono" id="licKey" placeholder="paste license key" style="margin-top:8px"/>
+      <button onclick="applyLicense(document.getElementById('licKey').value,false)" style="margin-top:8px">Activate</button>
+    </details>
+  </div>`;
+  bg.onclick=e=>{ if(e.target===bg) closeM('licBg'); }; document.body.appendChild(bg);
+}
+function copyWallet(){ try{ navigator.clipboard.writeText(PAY.wallet); toast("Address copied ✓"); }catch(e){ const f=$("#walletField"); if(f){f.select();} } }
+function reqKey(){
+  const tx=($("#txh").value||"").trim(), em=($("#email").value||"").trim();
+  window.open(PAY.contact+"?title=SoapLog%20Pro%20license%20request&body="+encodeURIComponent("Payment tx hash: "+tx+"\nEmail: "+em),"_blank");
+  const o=$("#licOk"); if(o)o.textContent="Opened the request page — your key arrives once payment confirms.";
+}
+function closeM(id){ const b=document.getElementById(id); if(b)b.remove(); }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2000); }
+
+/* init */
+render();
+(async()=>{ const s=localStorage.getItem("soaplog_license"); if(s) await applyLicense(s,true); })();
+</script>
+</body>
+</html>
